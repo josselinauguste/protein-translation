@@ -14,6 +14,14 @@ class ProteinTranslatorTest {
 
         var aminoAcids = proteinTranslator.translate(rna);
 
-        assertEquals(List.of("Methionine", "Phenylalanine", "Serine"), aminoAcids);
+        assertEquals(List.of(AminoAcid.Methionine, AminoAcid.Phenylalanine, AminoAcid.Serine), aminoAcids);
+    }
+
+    @Test
+    void should_throw_when_invalid_codon() {
+        ProteinTranslator proteinTranslator = new ProteinTranslator();
+        var rna = "ZZZ";
+
+        assertThrows(IllegalArgumentException.class, () -> proteinTranslator.translate(rna));
     }
 }

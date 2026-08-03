@@ -1,36 +1,47 @@
 package proteintranslation;
 
+import org.jspecify.annotations.NonNull;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+
 public class ProteinTranslator {
 
-    private final HashMap<String, String> aminoAcidsMapping = new HashMap<String, String>();
+    private final HashMap<String, AminoAcid> aminoAcidsMapping = new HashMap<>();
 
     public ProteinTranslator() {
-        aminoAcidsMapping.put("AUG", "Methionine");
-        aminoAcidsMapping.put("UUU", "Phenylalanine");
-        aminoAcidsMapping.put("UUC", "Phenylalanine");
-        aminoAcidsMapping.put("UUA", "Leucine");
-        aminoAcidsMapping.put("UUG", "Leucine");
-        aminoAcidsMapping.put("UCU", "Serine");
-        aminoAcidsMapping.put("UCC", "Serine");
-        aminoAcidsMapping.put("UCA", "Serine");
-        aminoAcidsMapping.put("UCG", "Serine");
-        aminoAcidsMapping.put("UAU", "Tyrosine");
-        aminoAcidsMapping.put("UAC", "Tyrosine");
-        aminoAcidsMapping.put("UGU", "Cysteine");
-        aminoAcidsMapping.put("UGC", "Cysteine");
-        aminoAcidsMapping.put("UGG", "Tryptophan");
-        aminoAcidsMapping.put("UAA", "STOP");
-        aminoAcidsMapping.put("UAG", "STOP");
-        aminoAcidsMapping.put("UGA", "STOP");
+        aminoAcidsMapping.put("AUG", AminoAcid.Methionine);
+        aminoAcidsMapping.put("UUU", AminoAcid.Phenylalanine);
+        aminoAcidsMapping.put("UUC", AminoAcid.Phenylalanine);
+        aminoAcidsMapping.put("UUA", AminoAcid.Leucine);
+        aminoAcidsMapping.put("UUG", AminoAcid.Leucine);
+        aminoAcidsMapping.put("UCU", AminoAcid.Serine);
+        aminoAcidsMapping.put("UCC", AminoAcid.Serine);
+        aminoAcidsMapping.put("UCA", AminoAcid.Serine);
+        aminoAcidsMapping.put("UCG", AminoAcid.Serine);
+        aminoAcidsMapping.put("UAU", AminoAcid.Tyrosine);
+        aminoAcidsMapping.put("UAC", AminoAcid.Tyrosine);
+        aminoAcidsMapping.put("UGU", AminoAcid.Cysteine);
+        aminoAcidsMapping.put("UGC", AminoAcid.Cysteine);
+        aminoAcidsMapping.put("UGG", AminoAcid.Tryptophan);
+        aminoAcidsMapping.put("UAA", null);
+        aminoAcidsMapping.put("UAG", null);
+        aminoAcidsMapping.put("UGA", null);
     }
 
-    public List<String> translate(String rna) {
+    public List<@NonNull AminoAcid> translate(String rna) {
         var codons = extractCodons(rna);
-        return codons.stream().map(aminoAcidsMapping::get).toList();
+        return codons.stream().map(this::mapAminoAcid).toList();
+    }
+
+    private @NonNull AminoAcid mapAminoAcid(String rna) {
+        AminoAcid aminoAcid = aminoAcidsMapping.get(rna);
+        if (aminoAcid == null) {
+            throw new IllegalArgumentException("Invalid codon");
+        }
+        return aminoAcid;
     }
 
     private List<String> extractCodons(String rna) {
