@@ -33,12 +33,20 @@ public class ProteinTranslator {
 
     public List<@NonNull AminoAcid> translate(String rna) {
         var codons = extractCodons(rna);
-        return codons.stream().map(this::mapAminoAcid).toList();
+        var aminoAcids = new ArrayList<AminoAcid>();
+        for (String codon : codons) {
+            var aminoAcid = mapAminoAcid(codon);
+            if (aminoAcid == null) {
+                return aminoAcids;
+            }
+            aminoAcids.add(aminoAcid);
+        }
+        return aminoAcids;
     }
 
-    private @NonNull AminoAcid mapAminoAcid(String rna) {
-        AminoAcid aminoAcid = aminoAcidsMapping.get(rna);
-        if (aminoAcid == null) {
+    private AminoAcid mapAminoAcid(String codon) {
+        AminoAcid aminoAcid = aminoAcidsMapping.get(codon);
+        if (!aminoAcidsMapping.containsKey(codon)) {
             throw new IllegalArgumentException("Invalid codon");
         }
         return aminoAcid;
